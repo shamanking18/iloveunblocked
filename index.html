@@ -1,1 +1,1276 @@
-index.html
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#08140f" />
+    <title>Fresh Flicks - New Movies</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+:root {
+  color-scheme: dark;
+  --bg: #09090b;
+  --panel: #131316;
+  --text: #f7f7f8;
+  --muted: #a6a6ad;
+  --accent: #ff5a36;
+}
+
+* { box-sizing: border-box; }
+
+html {
+  min-height: 100%;
+  background: #08140f;
+}
+
+body {
+  position: relative;
+  isolation: isolate;
+  margin: 0;
+  min-width: 320px;
+  background:
+    linear-gradient(rgba(8, 20, 15, .69), rgba(8, 20, 15, .69)),
+    linear-gradient(90deg, #169b62 0 33.333%, #f4f1e6 33.333% 66.666%, #ff883e 66.666% 100%);
+  background-attachment: fixed;
+  color: var(--text);
+  font-family: "Manrope", sans-serif;
+}
+
+body::after {
+  position: fixed;
+  z-index: -1;
+  top: 50%;
+  left: 50%;
+  color: #ff7900;
+  content: "mcr";
+  font: 900 clamp(90px, 22vw, 280px)/1 "Courier New", monospace;
+  letter-spacing: .12em;
+  opacity: .85;
+  pointer-events: none;
+  text-shadow: 0 0 4px #ff9e42, 0 0 13px #ff7200, 0 0 34px #ff5200, 0 0 70px rgba(255, 89, 0, .8);
+  transform: translate(-50%, -50%);
+  white-space: nowrap;
+}
+
+.nav {
+  position: absolute;
+  z-index: 20;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 82px;
+  display: flex;
+  align-items: center;
+  gap: 38px;
+  padding: 0 clamp(20px, 5vw, 72px);
+  background: linear-gradient(180deg, rgba(9, 9, 11, 0.92), transparent);
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: white;
+  text-decoration: none;
+  font-weight: 800;
+  font-size: 17px;
+  white-space: nowrap;
+}
+
+.brand-mark {
+  display: grid;
+  width: 34px;
+  height: 34px;
+  place-items: center;
+  border-radius: 10px;
+  background: var(--accent);
+  font-size: 20px;
+  transform: rotate(-4deg);
+}
+
+.nav-links { display: flex; gap: 25px; }
+.nav-link {
+  border: 0;
+  background: none;
+  color: rgba(255, 255, 255, 0.72);
+  font: 700 14px "Manrope", sans-serif;
+  cursor: pointer;
+  padding: 10px 0;
+}
+.nav-link.active { color: white; }
+.nav-link { flex-shrink: 0; }
+.movie-control { display: none; }
+body.movie-unlocked .movie-control { display: flex; }
+#movieExperience[hidden] { display: none; }
+
+:focus-visible {
+  outline: 3px solid #e4c77e;
+  outline-offset: 4px;
+}
+
+.vault-gate {
+  min-height: 690px;
+  display: grid;
+  place-items: center;
+  padding: 125px clamp(20px, 6vw, 88px) 70px;
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse at 50% 55%, rgba(24, 85, 68, .42), transparent 58%),
+    linear-gradient(145deg, rgba(7, 23, 19, .84), rgba(11, 33, 27, .84) 48%, rgba(16, 29, 25, .84));
+}
+.vault-card {
+  position: relative;
+  width: min(1120px, 100%);
+  min-height: 435px;
+  display: grid;
+  grid-template-columns: .9fr 1.1fr;
+  align-items: center;
+  gap: clamp(30px, 7vw, 100px);
+  padding: clamp(35px, 7vw, 86px);
+  border: 1px solid rgba(207, 175, 111, .29);
+  border-radius: 22px;
+  background:
+    linear-gradient(135deg, rgba(248, 241, 219, .045), transparent 44%),
+    rgba(8, 24, 19, .84);
+  box-shadow: 0 35px 100px rgba(0, 0, 0, .34), inset 0 1px rgba(255, 255, 255, .04);
+}
+.vault-art {
+  position: relative;
+  justify-self: center;
+  width: min(290px, 100%);
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  border: 1px solid rgba(221, 189, 122, .6);
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 36% 28%, rgba(242, 221, 167, .23), transparent 18%),
+    radial-gradient(circle, #244c3c 0%, #153527 43%, #10271f 65%, #0a1a15 66%);
+  box-shadow: 0 0 0 10px rgba(198, 163, 97, .055), 0 0 0 11px rgba(221, 189, 122, .3), 0 20px 60px rgba(0,0,0,.36);
+}
+.vault-ring {
+  position: absolute;
+  inset: 13%;
+  border: 1px solid rgba(226, 197, 135, .46);
+  border-radius: 50%;
+}
+.vault-ring-outer::before, .vault-ring-outer::after {
+  position: absolute;
+  top: 50%;
+  left: -7px;
+  width: 13px;
+  height: 13px;
+  border: 1px solid #d7bb7e;
+  border-radius: 50%;
+  background: #203e31;
+  content: "";
+}
+.vault-ring-outer::after { left: auto; right: -7px; }
+.vault-ring-inner { inset: 29%; border-color: rgba(226, 197, 135, .3); }
+.vault-handle {
+  width: 38%;
+  height: 38%;
+  border: 9px solid #c9ab6e;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 5px #254232, 0 0 0 2px rgba(255,255,255,.1);
+}
+.vault-lock {
+  position: absolute;
+  display: grid;
+  width: 23%;
+  height: 23%;
+  place-items: center;
+  border: 1px solid #d5b675;
+  border-radius: 50%;
+  background: #193729;
+  color: #e5ce99;
+  font-size: 26px;
+}
+.vault-copy { max-width: 520px; }
+.vault-copy .eyebrow { color: #d3b776; }
+.vault-copy h1 {
+  margin: 0;
+  color: #f4efdf;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: clamp(38px, 5.2vw, 63px);
+  font-weight: 400;
+  letter-spacing: -.045em;
+  line-height: 1.03;
+}
+.vault-description { max-width: 400px; margin: 17px 0 26px; color: #b2c0b8; line-height: 1.65; }
+.vault-form label {
+  display: block;
+  margin-bottom: 9px;
+  color: #d7c696;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: .16em;
+}
+.vault-input-row { display: flex; gap: 9px; }
+.vault-input-row input {
+  width: min(200px, 52%);
+  height: 50px;
+  border: 1px solid rgba(215, 190, 135, .38);
+  border-radius: 8px;
+  outline: 0;
+  background: rgba(0,0,0,.22);
+  color: #f4efdf;
+  font: 700 20px "Manrope", sans-serif;
+  letter-spacing: .28em;
+  padding: 0 15px;
+}
+.vault-input-row input::placeholder { color: #789084; }
+.vault-input-row input:focus { border-color: #dfc27e; box-shadow: 0 0 0 3px rgba(223,194,126,.13); }
+.vault-input-row button {
+  height: 50px;
+  border: 1px solid #e0c887;
+  border-radius: 8px;
+  background: linear-gradient(135deg, #dec789, #b49356);
+  color: #18251b;
+  font: 800 13px "Manrope", sans-serif;
+  padding: 0 19px;
+  cursor: pointer;
+}
+.vault-input-row button span { margin-left: 10px; font-size: 17px; }
+.vault-keypad {
+  display: grid;
+  width: min(218px, 100%);
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+  margin-top: 10px;
+}
+.vault-keypad button {
+  min-height: 34px;
+  border: 1px solid rgba(215, 190, 135, .25);
+  border-radius: 6px;
+  background: rgba(255,255,255,.045);
+  color: #e5dfce;
+  font: 700 12px "Manrope", sans-serif;
+  cursor: pointer;
+}
+.vault-keypad button:hover { background: rgba(215, 190, 135, .15); }
+.access-message { min-height: 20px; margin: 10px 0 0; color: #91a99b; font-size: 12px; }
+.access-message.error { color: #ff9e87; }
+.games-shortcut {
+  margin-top: 18px;
+  border: 0;
+  padding: 0;
+  background: none;
+  color: #c7d4cc;
+  font: 700 12px "Manrope", sans-serif;
+  cursor: pointer;
+}
+.games-shortcut span { margin-left: 7px; color: #d3b776; }
+.vault-seal {
+  position: absolute;
+  right: 24px;
+  bottom: 22px;
+  color: rgba(215, 190, 135, .57);
+  font-size: 8px;
+  font-weight: 800;
+  letter-spacing: .16em;
+  line-height: 1.5;
+  text-align: center;
+}
+
+.search {
+  width: min(260px, 22vw);
+  height: 42px;
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  border: 1px solid rgba(255,255,255,.12);
+  border-radius: 999px;
+  background: rgba(10,10,12,.62);
+  backdrop-filter: blur(12px);
+  padding: 0 14px;
+}
+.search svg { width: 18px; fill: none; stroke: #bbb; stroke-width: 2; }
+.search input {
+  width: 100%;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: white;
+  font: 600 13px "Manrope", sans-serif;
+}
+.search input::placeholder { color: #aaa; }
+
+.hero {
+  position: relative;
+  min-height: 650px;
+  display: flex;
+  align-items: flex-end;
+  overflow: hidden;
+  background: #17171a;
+}
+.hero-backdrop, .hero-shade {
+  position: absolute;
+  inset: 0;
+}
+.hero-backdrop {
+  background-size: cover;
+  background-position: center 22%;
+  transition: background-image .35s ease;
+}
+.hero-shade {
+  background:
+    linear-gradient(90deg, rgba(9,9,11,.98) 0%, rgba(9,9,11,.74) 38%, rgba(9,9,11,.12) 72%, rgba(9,9,11,.42) 100%),
+    linear-gradient(0deg, var(--bg) 0%, transparent 28%);
+}
+.hero-content {
+  position: relative;
+  z-index: 2;
+  width: min(650px, 72vw);
+  margin: 0 0 92px clamp(20px, 5vw, 72px);
+}
+.eyebrow {
+  margin: 0 0 12px;
+  color: var(--accent);
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: .16em;
+}
+.hero h1 {
+  max-width: 700px;
+  margin: 0;
+  font-size: clamp(46px, 6vw, 82px);
+  line-height: .96;
+  letter-spacing: -.055em;
+  text-wrap: balance;
+}
+.hero-meta { margin: 18px 0 8px; color: #ddd; font-weight: 700; }
+.hero-overview {
+  max-width: 590px;
+  margin: 0;
+  color: rgba(255,255,255,.74);
+  line-height: 1.65;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.hero-actions { display: flex; gap: 12px; margin-top: 26px; }
+.hero-actions button {
+  height: 46px;
+  border: 0;
+  border-radius: 8px;
+  padding: 0 18px;
+  font: 800 14px "Manrope", sans-serif;
+  cursor: pointer;
+}
+.primary-button { background: white; color: #111; }
+.secondary-button { background: rgba(255,255,255,.16); color: white; backdrop-filter: blur(10px); }
+
+.catalog {
+  width: calc(100% - clamp(40px, 10vw, 144px));
+  max-width: 1500px;
+  margin: -18px auto 70px;
+  position: relative;
+  z-index: 5;
+}
+.section-heading {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  margin-bottom: 20px;
+}
+.section-heading h2 { margin: 0; font-size: clamp(26px, 3vw, 38px); letter-spacing: -.04em; }
+.result-count { color: var(--muted); font-size: 13px; }
+.movie-grid {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: clamp(12px, 1.6vw, 24px);
+}
+.card {
+  min-width: 0;
+  cursor: pointer;
+}
+.poster-wrap {
+  position: relative;
+  aspect-ratio: 2 / 3;
+  overflow: hidden;
+  border-radius: 10px;
+  background: var(--panel);
+}
+.poster-wrap img {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: cover;
+  transition: transform .25s ease, filter .25s ease;
+}
+.card:hover img { transform: scale(1.025); filter: brightness(.82); }
+.rating {
+  position: absolute;
+  top: 9px;
+  right: 9px;
+  padding: 5px 7px;
+  border-radius: 6px;
+  background: rgba(9,9,11,.78);
+  backdrop-filter: blur(8px);
+  font-size: 11px;
+  font-weight: 800;
+}
+.rating::before { content: "★ "; color: #ffc64a; }
+.card-title {
+  margin: 10px 0 3px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 14px;
+}
+.card-meta { color: var(--muted); font-size: 12px; }
+.games-section { margin-top: 20px; }
+.game-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: clamp(12px, 1.6vw, 24px);
+}
+.game-card {
+  min-width: 0;
+  border: 0;
+  padding: 0;
+  background: none;
+  color: white;
+  text-align: left;
+  cursor: pointer;
+}
+.game-card .poster-wrap {
+  aspect-ratio: 16 / 10;
+  background: #17171a;
+}
+.game-card:hover .poster-wrap img { transform: scale(1.025); filter: brightness(.85); }
+.game-card .card-title { margin-top: 9px; }
+.game-dialog { width: min(1100px, calc(100% - 30px)); }
+.game-dialog .dialog-close { position: fixed; }
+.game-player {
+  width: 100%;
+  height: min(72vh, 700px);
+  display: block;
+  border: 0;
+  background: #09090b;
+}
+.game-dialog-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 14px 18px;
+  background: #111114;
+}
+.game-dialog-bar strong { font-size: 16px; }
+.game-dialog-bar a { color: #aaa; font-size: 13px; text-decoration: none; }
+.game-dialog-bar a:hover { color: white; }
+.game-dialog-bar button {
+  border: 1px solid rgba(215, 190, 135, .35);
+  border-radius: 6px;
+  background: rgba(255,255,255,.06);
+  color: white;
+  padding: 8px 12px;
+  font: 700 12px "Manrope", sans-serif;
+  cursor: pointer;
+}
+.fullscreen-status { color: #ffb39f; font-size: 11px; }
+.skeleton-card {
+  aspect-ratio: 2 / 3;
+  border-radius: 10px;
+  background: linear-gradient(90deg, #17171a 25%, #202025 50%, #17171a 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.4s infinite;
+}
+@keyframes shimmer { to { background-position: -200% 0; } }
+
+.detail-dialog {
+  width: min(760px, calc(100% - 30px));
+  max-height: calc(100vh - 40px);
+  border: 1px solid rgba(255,255,255,.12);
+  border-radius: 14px;
+  padding: 0;
+  background: #111114;
+  color: white;
+  overflow: hidden;
+}
+.detail-dialog::backdrop { background: rgba(0,0,0,.72); backdrop-filter: blur(8px); }
+.panic-dock {
+  position: fixed;
+  z-index: 1000;
+  right: 18px;
+  bottom: 18px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.panic-dock button, .panic-dialog-button {
+  min-height: 42px;
+  border-radius: 8px;
+  font: 800 12px "Manrope", sans-serif;
+  cursor: pointer;
+}
+.panic-button, .panic-dialog-button {
+  border: 1px solid #ff8870;
+  background: #a92f25;
+  color: white;
+  padding: 0 14px;
+  box-shadow: 0 8px 25px rgba(0,0,0,.35);
+}
+.panic-shortcut {
+  border: 1px solid rgba(215, 190, 135, .4);
+  background: rgba(8, 20, 15, .94);
+  color: #e4d9b8;
+  padding: 0 12px;
+}
+.panic-status {
+  position: absolute;
+  right: 0;
+  bottom: calc(100% + 8px);
+  width: max-content;
+  max-width: min(320px, 85vw);
+  color: #f4efdf;
+  font-size: 12px;
+  text-align: right;
+  text-shadow: 0 1px 5px #000;
+}
+.panic-dialog-button {
+  position: absolute;
+  z-index: 3;
+  top: 12px;
+  left: 12px;
+}
+.dialog-close {
+  position: absolute;
+  z-index: 2;
+  top: 12px;
+  right: 12px;
+  width: 38px;
+  height: 38px;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(9,9,11,.78);
+  color: white;
+  font-size: 25px;
+  cursor: pointer;
+}
+.dialog-hero {
+  min-height: 330px;
+  display: flex;
+  align-items: end;
+  background-size: cover;
+  background-position: center;
+  padding: 30px;
+  box-shadow: inset 0 -160px 100px #111114;
+}
+.dialog-hero h2 { margin: 0 0 8px; font-size: 38px; letter-spacing: -.04em; }
+.dialog-body { padding: 0 30px 30px; color: #bbb; line-height: 1.65; }
+.dialog-body .hero-actions { margin-top: 18px; }
+
+@media (max-width: 1100px) {
+  .movie-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  .game-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+@media (max-width: 820px) {
+  .nav { gap: 18px; }
+  .nav-links {
+    position: absolute;
+    top: 66px;
+    left: 16px;
+    right: 16px;
+    display: flex;
+    gap: 20px;
+    overflow-x: auto;
+    padding: 7px 10px;
+    border: 1px solid rgba(255,255,255,.1);
+    border-radius: 9px;
+    background: rgba(8, 14, 11, .94);
+    scrollbar-width: thin;
+  }
+  .nav-links .nav-link { white-space: nowrap; }
+  .search { width: min(260px, 48vw); }
+  .vault-gate { min-height: 0; padding-top: 112px; }
+  .vault-card { grid-template-columns: 1fr; gap: 34px; text-align: center; }
+  .vault-art { width: 180px; }
+  .vault-copy { justify-self: center; }
+  .vault-description { margin-left: auto; margin-right: auto; }
+  .vault-input-row { justify-content: center; }
+  .vault-keypad { margin-left: auto; margin-right: auto; }
+  .access-message { text-align: center; }
+  .games-shortcut { margin-bottom: 8px; }
+  .hero { min-height: 600px; }
+  .hero-content { width: calc(100% - 40px); margin: 0 20px 74px; }
+  .hero h1 { font-size: clamp(40px, 12vw, 64px); }
+  .hero-overview { max-width: 90%; }
+  .movie-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .game-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .catalog { width: calc(100% - 40px); }
+}
+@media (max-width: 520px) {
+  .nav { height: 68px; padding: 0 16px; }
+  .brand > span:last-child { display: none; }
+  .search { width: 56vw; }
+  .nav-links { top: 58px; left: 10px; right: 10px; gap: 16px; }
+  .hero { min-height: 560px; }
+  .hero-shade {
+    background: linear-gradient(90deg, rgba(9,9,11,.78), rgba(9,9,11,.18)),
+      linear-gradient(0deg, var(--bg) 0%, transparent 52%);
+  }
+  .movie-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .game-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .catalog { margin-top: 0; }
+  .dialog-hero { min-height: 250px; padding: 20px; }
+  .dialog-hero h2 { font-size: 28px; }
+  .dialog-body { padding: 0 20px 24px; }
+  .game-dialog-bar { flex-wrap: wrap; }
+  .panic-dock { right: 10px; bottom: 10px; gap: 6px; }
+  .panic-dock button { min-height: 38px; font-size: 11px; padding: 0 10px; }
+}
+
+    </style>
+  </head>
+  <body>
+    <header class="nav">
+      <a class="brand" href="#" aria-label="Fresh Flicks home">
+        <span class="brand-mark">F</span>
+        <span>Fresh Flicks</span>
+      </a>
+      <nav class="nav-links" aria-label="Primary navigation">
+        <button class="nav-link active" id="moviesNav">Movies</button>
+        <button class="nav-link movie-control" data-view="now">New</button>
+        <button class="nav-link movie-control" data-view="popular">Popular</button>
+        <button class="nav-link movie-control" data-view="upcoming">Upcoming</button>
+        <button class="nav-link" id="gamesNav">Games</button>
+        <button class="nav-link" id="browserNav">DuckDuckGo</button>
+      </nav>
+      <form class="search movie-control" id="searchForm" role="search">
+        <svg aria-hidden="true" viewBox="0 0 24 24">
+          <path d="M21 21l-4.35-4.35m1.35-5.15a6.5 6.5 0 11-13 0 6.5 6.5 0 0113 0z" />
+        </svg>
+        <input id="searchInput" type="search" placeholder="Search movies" autocomplete="off" />
+      </form>
+    </header>
+
+    <main>
+      <section class="vault-gate" id="movieGate" aria-labelledby="gateTitle">
+        <div class="vault-card">
+          <div class="vault-art" aria-hidden="true">
+            <div class="vault-ring vault-ring-outer"></div>
+            <div class="vault-ring vault-ring-inner"></div>
+            <div class="vault-handle"></div>
+            <span class="vault-lock">✦</span>
+          </div>
+          <div class="vault-copy">
+            <p class="eyebrow">PRIVATE PICTURE VAULT</p>
+            <h1 id="gateTitle">A little movie money<br />in the vault.</h1>
+            <p class="vault-description">Enter your four-digit access code to unlock the movie collection.</p>
+            <form class="vault-form" id="accessForm">
+              <label for="accessCode">VAULT ACCESS CODE</label>
+              <div class="vault-input-row">
+                <input id="accessCode" name="accessCode" type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" autocomplete="off" placeholder="••••" required aria-describedby="accessMessage" />
+                <button type="submit">Unlock <span aria-hidden="true">→</span></button>
+              </div>
+              <div class="vault-keypad" role="group" aria-label="Access code keypad">
+                <button type="button" data-digit="1">1</button>
+                <button type="button" data-digit="2">2</button>
+                <button type="button" data-digit="3">3</button>
+                <button type="button" data-digit="4">4</button>
+                <button type="button" data-digit="5">5</button>
+                <button type="button" data-digit="6">6</button>
+                <button type="button" data-digit="7">7</button>
+                <button type="button" data-digit="8">8</button>
+                <button type="button" data-digit="9">9</button>
+                <button type="button" data-key-action="clear" aria-label="Clear code">C</button>
+                <button type="button" data-digit="0">0</button>
+                <button type="button" data-key-action="delete" aria-label="Delete last digit">⌫</button>
+              </div>
+              <p id="accessMessage" class="access-message" aria-live="polite">Movies are secured. Games remain open.</p>
+            </form>
+            <button class="games-shortcut" id="gamesShortcut" type="button">Browse games instead <span aria-hidden="true">↓</span></button>
+          </div>
+          <div class="vault-seal" aria-hidden="true">PRIVATE<br />COLLECTION</div>
+        </div>
+      </section>
+
+      <div id="movieExperience" hidden>
+        <section class="hero" id="hero">
+          <div class="hero-backdrop" id="heroBackdrop"></div>
+          <div class="hero-shade"></div>
+          <div class="hero-content">
+            <p class="eyebrow">NOW PLAYING</p>
+            <h1 id="heroTitle">Loading latest movies...</h1>
+            <p class="hero-meta" id="heroMeta"></p>
+            <p class="hero-overview" id="heroOverview"></p>
+            <div class="hero-actions">
+              <button class="primary-button" id="heroWatch">Watch on Cineby</button>
+              <button class="secondary-button" id="heroDetails">More info</button>
+            </div>
+          </div>
+        </section>
+
+        <section class="catalog">
+          <div class="section-heading">
+            <div>
+              <p class="eyebrow" id="catalogEyebrow">FRESH RELEASES</p>
+              <h2 id="catalogTitle">New movies</h2>
+            </div>
+            <span class="result-count" id="resultCount"></span>
+          </div>
+          <div class="movie-grid" id="movieGrid" aria-live="polite">
+            <div class="card skeleton-card"></div>
+            <div class="card skeleton-card"></div>
+            <div class="card skeleton-card"></div>
+            <div class="card skeleton-card"></div>
+            <div class="card skeleton-card"></div>
+            <div class="card skeleton-card"></div>
+          </div>
+        </section>
+      </div>
+
+      <section class="catalog games-section" id="games">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">GN MATH</p>
+            <h2>Math games</h2>
+          </div>
+          <span class="result-count">10 games · D-pad + A to choose</span>
+        </div>
+        <div class="game-grid" id="gameGrid" aria-live="polite"></div>
+      </section>
+    </main>
+
+    <dialog class="detail-dialog" id="detailDialog">
+      <button class="dialog-close" id="dialogClose" aria-label="Close details">&times;</button>
+      <button class="panic-dialog-button" id="dialogPanicButton" type="button">Quick exit</button>
+      <div id="dialogContent"></div>
+    </dialog>
+
+    <aside class="panic-dock" aria-label="Quick exit controls">
+      <button class="panic-button" id="panicButton" type="button">Quick exit</button>
+      <button class="panic-shortcut" id="panicShortcutButton" type="button">Set key · Ctrl+Shift+X</button>
+      <span class="panic-status" id="panicStatus" role="status" aria-live="polite"></span>
+    </aside>
+
+    <script>
+const API_KEY = "484366b7235bc8db84aba0f9e3b1bec6";
+const API_BASE = "https://api.themoviedb.org/3";
+const IMAGE_BASE = "https://image.tmdb.org/t/p";
+
+const grid = document.querySelector("#movieGrid");
+const searchForm = document.querySelector("#searchForm");
+const searchInput = document.querySelector("#searchInput");
+const dialog = document.querySelector("#detailDialog");
+const dialogContent = document.querySelector("#dialogContent");
+const movieGate = document.querySelector("#movieGate");
+const movieExperience = document.querySelector("#movieExperience");
+const accessForm = document.querySelector("#accessForm");
+const accessCode = document.querySelector("#accessCode");
+const accessMessage = document.querySelector("#accessMessage");
+const panicButton = document.querySelector("#panicButton");
+const dialogPanicButton = document.querySelector("#dialogPanicButton");
+const panicShortcutButton = document.querySelector("#panicShortcutButton");
+const panicStatus = document.querySelector("#panicStatus");
+
+let currentMovies = [];
+let heroMovie = null;
+let searchTimer = null;
+let moviesUnlocked = false;
+let panicShortcut = { key: "x", shift: true };
+let isCapturingPanicShortcut = false;
+
+try {
+  const savedPanicShortcut = localStorage.getItem("panicShortcut");
+  if (savedPanicShortcut) {
+    const saved = JSON.parse(savedPanicShortcut);
+    if (typeof saved.key === "string" && saved.key.length === 1 && typeof saved.shift === "boolean") {
+      panicShortcut = saved;
+    }
+  }
+} catch {
+  panicStatus.textContent = "Using the default panic shortcut; saved settings are unavailable.";
+}
+
+function updatePanicShortcutLabel() {
+  const shift = panicShortcut.shift ? "Shift+" : "";
+  panicShortcutButton.textContent = `Set key · Ctrl+${shift}${panicShortcut.key.toUpperCase()}`;
+}
+
+function quickExit() {
+  window.location.replace("about:blank");
+}
+
+updatePanicShortcutLabel();
+panicButton.addEventListener("click", quickExit);
+dialogPanicButton.addEventListener("click", quickExit);
+panicShortcutButton.addEventListener("click", () => {
+  isCapturingPanicShortcut = true;
+  panicStatus.textContent = "Press Ctrl plus any key. Press Esc to cancel.";
+});
+
+window.addEventListener("keydown", (event) => {
+  if (isCapturingPanicShortcut) {
+    if (event.key === "Escape") {
+      isCapturingPanicShortcut = false;
+      panicStatus.textContent = "Shortcut change canceled.";
+      event.preventDefault();
+      return;
+    }
+    if (!event.ctrlKey || event.altKey || event.metaKey || event.key.length !== 1) return;
+
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    panicShortcut = { key: event.key.toLowerCase(), shift: event.shiftKey };
+    isCapturingPanicShortcut = false;
+    updatePanicShortcutLabel();
+    try {
+      localStorage.setItem("panicShortcut", JSON.stringify(panicShortcut));
+      panicStatus.textContent = `Panic shortcut set to Ctrl+${panicShortcut.shift ? "Shift+" : ""}${panicShortcut.key.toUpperCase()}.`;
+    } catch {
+      panicStatus.textContent = "Shortcut set for this visit, but could not be saved.";
+    }
+    return;
+  }
+
+  if (
+    event.ctrlKey &&
+    !event.altKey &&
+    !event.metaKey &&
+    event.shiftKey === panicShortcut.shift &&
+    event.key.toLowerCase() === panicShortcut.key
+  ) {
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    quickExit();
+  }
+}, true);
+
+const mathGames = [
+  { name: "Geometry Dash", slug: "geometry-dash", image: "https://the-pizza-editionfree.github.io/img/lesson-131.png", url: "https://the-pizza-editionfree.github.io/lesson302/lesson-131" },
+  { name: "Math Whizz", slug: "math-whizz", image: "https://the-pizza-editionfree.github.io/img/lesson-2033.png", url: "https://the-pizza-editionfree.github.io/lesson89/lesson-2033" },
+  { name: "Geometry Arrow", slug: "geometry-arrow", image: "https://the-pizza-editionfree.github.io/img/lesson-2117.png", url: "https://the-pizza-editionfree.github.io/lesson83/lesson-2117" },
+  { name: "Geometry Jump", slug: "geometry-jump", image: "https://the-pizza-editionfree.github.io/img/lesson-2118.png", url: "https://the-pizza-editionfree.github.io/lesson83/lesson-2118" },
+  { name: "Geometry Vibes", slug: "geometry-vibes", image: "https://the-pizza-editionfree.github.io/img/lesson-2119.png", url: "https://the-pizza-editionfree.github.io/lesson83/lesson-2119" },
+  { name: "Math King", slug: "math-king", image: "https://the-pizza-editionfree.github.io/img/lesson-2138.png", url: "https://the-pizza-editionfree.github.io/lesson83/lesson-2138" },
+  { name: "Noob In Geometry Dash", slug: "noob-in-geometry-dash", image: "https://the-pizza-editionfree.github.io/img/lesson-2148.png", url: "https://the-pizza-editionfree.github.io/lesson83/lesson-2148" },
+  { name: "2 Player Math", slug: "2-player-math", image: "https://the-pizza-editionfree.github.io/img/lesson-2196.png", url: "https://the-pizza-editionfree.github.io/lesson85/lesson-2196" },
+  { name: "Geometry Rash Challenge", slug: "geometry-rash-challenge", image: "https://the-pizza-editionfree.github.io/img/lesson-2231.png", url: "https://the-pizza-editionfree.github.io/lesson85/lesson-2231" },
+  { name: "Math Nerd", slug: "math-nerd", image: "https://the-pizza-editionfree.github.io/img/lesson-2241.png", url: "https://the-pizza-editionfree.github.io/lesson85/lesson-2241" }
+];
+
+async function tmdb(path, params = "") {
+  const separator = params ? "&" : "?";
+  const response = await fetch(`${API_BASE}${path}?api_key=${API_KEY}&language=en-US${separator}${params}`);
+  if (!response.ok) throw new Error(`TMDB request failed: ${response.status}`);
+  return response.json();
+}
+
+function posterUrl(movie) {
+  return movie.poster_path
+    ? `${IMAGE_BASE}/w500${movie.poster_path}`
+    : "https://via.placeholder.com/500x750/17171a/a6a6ad?text=No+Poster";
+}
+
+function backdropUrl(movie) {
+  return movie.backdrop_path
+    ? `${IMAGE_BASE}/original${movie.backdrop_path}`
+    : posterUrl(movie);
+}
+
+function year(movie) {
+  return movie.release_date ? movie.release_date.slice(0, 4) : "TBA";
+}
+
+function escapeHtml(value) {
+  return String(value || "")
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;");
+}
+
+function setHero(movie) {
+  heroMovie = movie;
+  document.querySelector("#heroBackdrop").style.backgroundImage = `url("${backdropUrl(movie)}")`;
+  document.querySelector("#heroTitle").textContent = movie.title || movie.name;
+  document.querySelector("#heroMeta").textContent =
+    `${year(movie)}  •  ${movie.vote_average ? movie.vote_average.toFixed(1) + "/10" : "Not rated"}`;
+  document.querySelector("#heroOverview").textContent =
+    movie.overview || "No description available.";
+}
+
+function renderMovies(movies) {
+  currentMovies = movies;
+  grid.innerHTML = "";
+  document.querySelector("#resultCount").textContent = `${movies.length} titles`;
+
+  if (!movies.length) {
+    grid.innerHTML = '<p class="card-meta">No movies found.</p>';
+    return;
+  }
+
+  const fragment = document.createDocumentFragment();
+  movies.forEach((movie) => {
+    const card = document.createElement("article");
+    card.className = "card";
+    card.tabIndex = 0;
+    card.innerHTML = `
+      <div class="poster-wrap">
+        <img src="${posterUrl(movie)}" alt="${escapeHtml(movie.title)}" loading="lazy">
+        ${movie.vote_average ? `<span class="rating">${movie.vote_average.toFixed(1)}</span>` : ""}
+      </div>
+      <h3 class="card-title">${escapeHtml(movie.title)}</h3>
+      <div class="card-meta">${year(movie)}</div>
+    `;
+    card.addEventListener("click", () => openDetails(movie));
+    card.addEventListener("keydown", (event) => {
+      if (event.key === "Enter" || event.key === " ") openDetails(movie);
+    });
+    fragment.appendChild(card);
+  });
+  grid.appendChild(fragment);
+}
+
+async function loadView(view) {
+  if (!moviesUnlocked) return;
+  grid.innerHTML = Array.from({ length: 12 }, () => '<div class="card skeleton-card"></div>').join("");
+  const endpoints = {
+    now: ["/movie/now_playing", "Fresh releases", "New movies", "region=US&page=1"],
+    popular: ["/movie/popular", "Audience favorites", "Popular movies", "region=US&page=1"],
+    upcoming: ["/movie/upcoming", "Coming soon", "Upcoming movies", "region=US&page=1"]
+  };
+  const [endpoint, eyebrow, title, params] = endpoints[view];
+  document.querySelector("#catalogEyebrow").textContent = eyebrow;
+  document.querySelector("#catalogTitle").textContent = title;
+
+  try {
+    const data = await tmdb(endpoint, params);
+    const movies = (data.results || []).filter((movie) => movie.poster_path);
+    renderMovies(movies);
+    if (movies.length) setHero(movies[0]);
+  } catch (error) {
+    grid.innerHTML = `<p class="card-meta">${error.message}</p>`;
+  }
+}
+
+function openDetails(movie) {
+  dialogContent.innerHTML = `
+    <div class="dialog-hero" style="background-image:url('${backdropUrl(movie)}')">
+      <div>
+        <h2>${escapeHtml(movie.title)}</h2>
+        <div class="card-meta">${year(movie)} • ${movie.vote_average ? movie.vote_average.toFixed(1) + "/10" : "Not rated"}</div>
+      </div>
+    </div>
+    <div class="dialog-body">
+      <p>${escapeHtml(movie.overview || "No description available.")}</p>
+      <div class="hero-actions">
+        <button class="primary-button" onclick="window.open('https://cineby.ninja/player?id=${movie.id}&type=movie&title=${encodeURIComponent(movie.title)}','_blank','noopener')">Watch on Cineby</button>
+      </div>
+    </div>
+  `;
+  dialog.showModal();
+}
+
+document.querySelector("#dialogClose").addEventListener("click", () => dialog.close());
+dialog.addEventListener("click", (event) => {
+  if (event.target === dialog) dialog.close();
+});
+
+document.querySelector("#heroDetails").addEventListener("click", () => {
+  if (heroMovie) openDetails(heroMovie);
+});
+document.querySelector("#heroWatch").addEventListener("click", () => {
+  if (!heroMovie) return;
+  window.open(
+    `https://cineby.ninja/player?id=${heroMovie.id}&type=movie&title=${encodeURIComponent(heroMovie.title)}`,
+    "_blank",
+    "noopener"
+  );
+});
+
+function renderGames() {
+  const gameGrid = document.querySelector("#gameGrid");
+  gameGrid.innerHTML = mathGames.map((game) => `
+    <button class="game-card" type="button" data-game="${game.slug}">
+      <div class="poster-wrap">
+        <img src="${game.image}" alt="${escapeHtml(game.name)}" loading="lazy">
+      </div>
+      <h3 class="card-title">${escapeHtml(game.name)}</h3>
+      <div class="card-meta">Math Games</div>
+    </button>
+  `).join("");
+
+  gameGrid.querySelectorAll("[data-game]").forEach((button) => {
+    button.addEventListener("click", () => {
+      const game = mathGames.find((item) => item.slug === button.dataset.game);
+      openGame(game);
+    });
+  });
+}
+
+function openGame(game) {
+  dialog.classList.add("game-dialog");
+  dialogContent.innerHTML = `
+    <iframe class="game-player" src="${game.url}" title="${escapeHtml(game.name)}"
+      allow="fullscreen; autoplay; gamepad; accelerometer; gyroscope"
+      sandbox="allow-scripts allow-same-origin allow-forms allow-pointer-lock allow-popups allow-popups-to-escape-sandbox allow-modals"
+      referrerpolicy="strict-origin-when-cross-origin"></iframe>
+    <div class="game-dialog-bar">
+      <strong>${escapeHtml(game.name)}</strong>
+      <a href="https://gn-math.com/math-games" target="_blank" rel="noopener">View collection on GN Math ↗</a>
+      <button id="gameFullscreen" type="button">Fullscreen</button>
+      <span class="fullscreen-status" id="fullscreenStatus" role="status"></span>
+    </div>
+  `;
+  dialog.showModal();
+
+  const gameFrame = dialogContent.querySelector(".game-player");
+  const fullscreenStatus = dialogContent.querySelector("#fullscreenStatus");
+  dialogContent.querySelector("#gameFullscreen").addEventListener("click", async () => {
+    if (!gameFrame.requestFullscreen) {
+      fullscreenStatus.textContent = "Fullscreen isn't supported here.";
+      return;
+    }
+    try {
+      await gameFrame.requestFullscreen();
+    } catch {
+      fullscreenStatus.textContent = "Fullscreen was blocked by the browser.";
+    }
+  });
+}
+
+dialog.addEventListener("close", () => {
+  dialog.classList.remove("game-dialog");
+  dialogContent.innerHTML = "";
+});
+
+document.querySelector("#gamesNav").addEventListener("click", () => {
+  document.querySelector("#games").scrollIntoView({ behavior: "smooth" });
+});
+
+function unlockMovies() {
+  moviesUnlocked = true;
+  sessionStorage.setItem("movieVaultUnlocked", "true");
+  movieGate.hidden = true;
+  movieExperience.hidden = false;
+  document.body.classList.add("movie-unlocked");
+  document.querySelector("#moviesNav").classList.remove("active");
+  document.querySelector('[data-view="now"]').classList.add("active");
+  loadView("now");
+}
+
+accessForm.addEventListener("submit", (event) => {
+  event.preventDefault();
+  if (accessCode.value === "2013") {
+    accessMessage.textContent = "Access approved. Welcome to the picture vault.";
+    accessMessage.classList.remove("error");
+    unlockMovies();
+    return;
+  }
+
+  accessMessage.textContent = "That code didn't work. Try again.";
+  accessMessage.classList.add("error");
+  accessCode.select();
+});
+
+document.querySelectorAll(".vault-keypad button").forEach((button) => {
+  button.addEventListener("click", () => {
+    if (button.dataset.digit !== undefined && accessCode.value.length < 4) {
+      accessCode.value += button.dataset.digit;
+    } else if (button.dataset.keyAction === "delete") {
+      accessCode.value = accessCode.value.slice(0, -1);
+    } else if (button.dataset.keyAction === "clear") {
+      accessCode.value = "";
+    }
+    accessMessage.textContent = "Movies are secured. Games remain open.";
+    accessMessage.classList.remove("error");
+  });
+});
+
+document.querySelector("#moviesNav").addEventListener("click", () => {
+  if (!moviesUnlocked) {
+    accessCode.focus();
+    movieGate.scrollIntoView({ behavior: "smooth" });
+    return;
+  }
+  document.querySelector("#hero").scrollIntoView({ behavior: "smooth" });
+});
+
+document.querySelector("#gamesShortcut").addEventListener("click", () => {
+  document.querySelector("#games").scrollIntoView({ behavior: "smooth" });
+});
+
+document.querySelector("#browserNav").addEventListener("click", () => {
+  window.open("https://duckduckgo.com/", "_blank", "noopener,noreferrer");
+});
+
+document.querySelectorAll(".nav-link").forEach((button) => {
+  button.addEventListener("click", () => {
+    if (!button.dataset.view) return;
+    if (!moviesUnlocked) {
+      accessCode.focus();
+      return;
+    }
+    document.querySelectorAll(".nav-link").forEach((item) => item.classList.remove("active"));
+    button.classList.add("active");
+    searchInput.value = "";
+    loadView(button.dataset.view);
+  });
+});
+
+searchForm.addEventListener("submit", (event) => {
+  event.preventDefault();
+  performSearch();
+});
+
+searchInput.addEventListener("input", () => {
+  clearTimeout(searchTimer);
+  searchTimer = setTimeout(performSearch, 350);
+});
+
+async function performSearch() {
+  if (!moviesUnlocked) return;
+  const query = searchInput.value.trim();
+  if (!query) {
+    renderGames();
+    loadView("now");
+    return;
+  }
+  grid.innerHTML = Array.from({ length: 12 }, () => '<div class="card skeleton-card"></div>').join("");
+  document.querySelector("#catalogEyebrow").textContent = "SEARCH";
+  document.querySelector("#catalogTitle").textContent = `Results for "${query}"`;
+  try {
+    const data = await tmdb("/search/movie", `query=${encodeURIComponent(query)}&page=1`);
+    renderMovies((data.results || []).filter((movie) => movie.poster_path));
+  } catch (error) {
+    grid.innerHTML = `<p class="card-meta">${error.message}</p>`;
+  }
+}
+
+renderGames();
+if (sessionStorage.getItem("movieVaultUnlocked") === "true") {
+  moviesUnlocked = true;
+  movieGate.hidden = true;
+  movieExperience.hidden = false;
+  document.body.classList.add("movie-unlocked");
+  document.querySelector("#moviesNav").classList.remove("active");
+  document.querySelector('[data-view="now"]').classList.add("active");
+  loadView("now");
+}
+
+function moveFocus(direction) {
+  const candidates = [...document.querySelectorAll(
+    'a[href], button:not([disabled]), input:not([disabled]), iframe, [tabindex="0"]'
+  )].filter((element) => element.getClientRects().length > 0);
+  const current = document.activeElement;
+  if (!candidates.includes(current)) {
+    candidates[0]?.focus();
+    return;
+  }
+
+  const currentRect = current.getBoundingClientRect();
+  const currentX = currentRect.left + currentRect.width / 2;
+  const currentY = currentRect.top + currentRect.height / 2;
+  let closest = null;
+  let closestScore = Infinity;
+
+  for (const candidate of candidates) {
+    if (candidate === current) continue;
+    const rect = candidate.getBoundingClientRect();
+    const deltaX = rect.left + rect.width / 2 - currentX;
+    const deltaY = rect.top + rect.height / 2 - currentY;
+    const primary = direction.x ? deltaX * direction.x : deltaY * direction.y;
+    if (primary <= 0) continue;
+    const secondary = direction.x ? Math.abs(deltaY) : Math.abs(deltaX);
+    const score = primary + secondary * 1.7;
+    if (score < closestScore) {
+      closest = candidate;
+      closestScore = score;
+    }
+  }
+
+  if (closest) {
+    closest.focus();
+    closest.scrollIntoView({ block: "nearest", inline: "nearest" });
+  }
+}
+
+window.addEventListener("keydown", (event) => {
+  const direction = {
+    ArrowUp: { x: 0, y: -1 },
+    ArrowDown: { x: 0, y: 1 },
+    ArrowLeft: { x: -1, y: 0 },
+    ArrowRight: { x: 1, y: 0 }
+  }[event.key];
+  if (!direction || event.target.matches("input, textarea, select") || event.target.isContentEditable) return;
+  if (dialog.open && document.activeElement?.tagName === "IFRAME") return;
+  event.preventDefault();
+  moveFocus(direction);
+});
+
+let activeGamepadIndex = null;
+let previousGamepadInputs = new Set();
+let gamepadAnimationFrame = null;
+
+function pollGamepad() {
+  if (activeGamepadIndex === null) return;
+  const gamepad = navigator.getGamepads?.()[activeGamepadIndex];
+  if (!gamepad) {
+    activeGamepadIndex = null;
+    gamepadAnimationFrame = null;
+    return;
+  }
+
+  const isPressed = (index) => Boolean(gamepad.buttons[index]?.pressed);
+  const inputs = new Set();
+  const axes = gamepad.axes;
+  const directions = [
+    ["up", { x: 0, y: -1 }, isPressed(12) || axes[1] < -0.55],
+    ["down", { x: 0, y: 1 }, isPressed(13) || axes[1] > 0.55],
+    ["left", { x: -1, y: 0 }, isPressed(14) || axes[0] < -0.55],
+    ["right", { x: 1, y: 0 }, isPressed(15) || axes[0] > 0.55]
+  ];
+  const frameHasFocus = dialog.open && document.activeElement?.tagName === "IFRAME";
+
+  for (const [name, direction, pressed] of directions) {
+    if (!pressed) continue;
+    inputs.add(name);
+    if (!frameHasFocus && !previousGamepadInputs.has(name)) moveFocus(direction);
+  }
+
+  if (isPressed(0)) {
+    inputs.add("confirm");
+    if (!frameHasFocus && !previousGamepadInputs.has("confirm")) {
+      document.activeElement?.click?.();
+    }
+  }
+  if (isPressed(1)) {
+    inputs.add("back");
+    if (dialog.open && !previousGamepadInputs.has("back")) dialog.close();
+  }
+
+  previousGamepadInputs = inputs;
+  gamepadAnimationFrame = requestAnimationFrame(pollGamepad);
+}
+
+window.addEventListener("gamepadconnected", (event) => {
+  activeGamepadIndex = event.gamepad.index;
+  previousGamepadInputs.clear();
+  if (gamepadAnimationFrame === null) {
+    gamepadAnimationFrame = requestAnimationFrame(pollGamepad);
+  }
+});
+
+window.addEventListener("gamepaddisconnected", (event) => {
+  if (event.gamepad.index !== activeGamepadIndex) return;
+  activeGamepadIndex = null;
+  previousGamepadInputs.clear();
+  if (gamepadAnimationFrame !== null) cancelAnimationFrame(gamepadAnimationFrame);
+  gamepadAnimationFrame = null;
+});
+
+    </script>
+  </body>
+</html>
