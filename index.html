@@ -497,6 +497,37 @@ body.movie-unlocked .movie-control { display: flex; }
   color: white;
   overflow: hidden;
 }
+.embedded-dialog { width: min(1100px, calc(100% - 30px)); }
+.embedded-player {
+  width: 100%;
+  height: min(72vh, 700px);
+  display: block;
+  border: 0;
+  background: #09090b;
+}
+.embedded-dialog-bar {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 14px 18px;
+  background: #111114;
+}
+.embedded-dialog-bar button {
+  border: 1px solid rgba(215, 190, 135, .35);
+  border-radius: 6px;
+  background: rgba(255,255,255,.06);
+  color: white;
+  padding: 8px 12px;
+  font: 700 12px "Manrope", sans-serif;
+  cursor: pointer;
+}
+.embedded-note {
+  margin: 0;
+  padding: 9px 16px;
+  background: #111114;
+  color: var(--muted);
+  font-size: 12px;
+}
 .detail-dialog::backdrop { background: rgba(0,0,0,.72); backdrop-filter: blur(8px); }
 .panic-dock {
   position: fixed;
@@ -956,6 +987,7 @@ async function loadView(view) {
 }
 
 function openDetails(movie) {
+  dialog.classList.remove("game-dialog", "embedded-dialog");
   dialogContent.innerHTML = `
     <div class="dialog-hero" style="background-image:url('${backdropUrl(movie)}')">
       <div>
@@ -966,11 +998,56 @@ function openDetails(movie) {
     <div class="dialog-body">
       <p>${escapeHtml(movie.overview || "No description available.")}</p>
       <div class="hero-actions">
-        <button class="primary-button" onclick="window.open('https://cineby.ninja/player?id=${movie.id}&type=movie&title=${encodeURIComponent(movie.title)}','_blank','noopener')">Watch on Cineby</button>
+        <button class="primary-button" id="movieWatchButton">Watch on Cineby</button>
       </div>
     </div>
   `;
-  dialog.showModal();
+  dialogContent.querySelector("#movieWatchButton").addEventListener("click", () => {
+    showEmbeddedPage(moviePlayerUrl(movie), `Watch ${movie.title || movie.name}`, () => openDetails(movie));
+  });
+  if (!dialog.open) dialog.showModal();
+}
+
+function moviePlayerUrl(movie) {
+  const url = new URL("https://cineby.ninja/player");
+  url.search = new URLSearchParams({
+    id: String(movie.id),
+    type: "movie",
+    title: movie.title || movie.name || ""
+  });
+  return url.toString();
+}
+
+function showEmbeddedPage(url, title, onBack) {
+  dialog.classList.remove("game-dialog");
+  dialog.classList.add("embedded-dialog");
+
+  const toolbar = document.createElement("div");
+  toolbar.className = "embedded-dialog-bar";
+  if (onBack) {
+    const backButton = document.createElement("button");
+    backButton.type = "button";
+    backButton.textContent = "← Back";
+    backButton.addEventListener("click", onBack);
+    toolbar.appendChild(backButton);
+  }
+  const heading = document.createElement("strong");
+  heading.textContent = title;
+  toolbar.appendChild(heading);
+
+  const frame = document.createElement("iframe");
+  frame.className = "embedded-player";
+  frame.src = url;
+  frame.title = title;
+  frame.allow = "fullscreen; autoplay; encrypted-media";
+  frame.referrerPolicy = "strict-origin-when-cross-origin";
+
+  const note = document.createElement("p");
+  note.className = "embedded-note";
+  note.textContent = "If this panel stays blank, the destination may not allow embedding.";
+
+  dialogContent.replaceChildren(toolbar, frame, note);
+  if (!dialog.open) dialog.showModal();
 }
 
 document.querySelector("#dialogClose").addEventListener("click", () => dialog.close());
@@ -983,11 +1060,7 @@ document.querySelector("#heroDetails").addEventListener("click", () => {
 });
 document.querySelector("#heroWatch").addEventListener("click", () => {
   if (!heroMovie) return;
-  window.open(
-    `https://cineby.ninja/player?id=${heroMovie.id}&type=movie&title=${encodeURIComponent(heroMovie.title)}`,
-    "_blank",
-    "noopener"
-  );
+  showEmbeddedPage(moviePlayerUrl(heroMovie), `Watch ${heroMovie.title || heroMovie.name}`);
 });
 
 function renderGames() {
@@ -1011,15 +1084,15 @@ function renderGames() {
 }
 
 function openGame(game) {
+  dialog.classList.remove("embedded-dialog");
   dialog.classList.add("game-dialog");
   dialogContent.innerHTML = `
     <iframe class="game-player" src="${game.url}" title="${escapeHtml(game.name)}"
       allow="fullscreen; autoplay; gamepad; accelerometer; gyroscope"
-      sandbox="allow-scripts allow-same-origin allow-forms allow-pointer-lock allow-popups allow-popups-to-escape-sandbox allow-modals"
+      sandbox="allow-scripts allow-same-origin allow-forms allow-pointer-lock allow-modals"
       referrerpolicy="strict-origin-when-cross-origin"></iframe>
     <div class="game-dialog-bar">
       <strong>${escapeHtml(game.name)}</strong>
-      <a href="https://gn-math.com/math-games" target="_blank" rel="noopener">View collection on GN Math ↗</a>
       <button id="gameFullscreen" type="button">Fullscreen</button>
       <span class="fullscreen-status" id="fullscreenStatus" role="status"></span>
     </div>
@@ -1042,7 +1115,7 @@ function openGame(game) {
 }
 
 dialog.addEventListener("close", () => {
-  dialog.classList.remove("game-dialog");
+  dialog.classList.remove("game-dialog", "embedded-dialog");
   dialogContent.innerHTML = "";
 });
 
@@ -1103,7 +1176,7 @@ document.querySelector("#gamesShortcut").addEventListener("click", () => {
 });
 
 document.querySelector("#browserNav").addEventListener("click", () => {
-  window.open("https://duckduckgo.com/", "_blank", "noopener,noreferrer");
+  showEmbeddedPage("https://duckduckgo.com/", "DuckDuckGo");
 });
 
 document.querySelectorAll(".nav-link").forEach((button) => {
