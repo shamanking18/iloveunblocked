@@ -428,6 +428,15 @@ body.movie-unlocked .movie-control { display: flex; }
 }
 .card-meta { color: var(--muted); font-size: 12px; }
 .games-section { margin-top: 20px; }
+.gn-math-catalog {
+  width: 100%;
+  height: min(85vh, 900px);
+  min-height: 620px;
+  display: block;
+  border: 1px solid rgba(255,255,255,.12);
+  border-radius: 10px;
+  background: #fff;
+}
 .game-grid {
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
@@ -527,6 +536,33 @@ body.movie-unlocked .movie-control { display: flex; }
   background: #111114;
   color: var(--muted);
   font-size: 12px;
+}
+.browser-search {
+  padding: clamp(28px, 6vw, 64px);
+  background: #111114;
+}
+.browser-search h2 { margin: 0 0 10px; }
+.browser-search p { color: var(--muted); }
+.browser-search-form { display: flex; gap: 10px; }
+.browser-search-form input {
+  flex: 1;
+  min-width: 0;
+  height: 46px;
+  border: 1px solid rgba(255,255,255,.2);
+  border-radius: 8px;
+  padding: 0 14px;
+  background: #09090b;
+  color: white;
+  font: 600 14px "Manrope", sans-serif;
+}
+.browser-search-form button {
+  border: 0;
+  border-radius: 8px;
+  padding: 0 18px;
+  background: white;
+  color: #111;
+  font: 800 13px "Manrope", sans-serif;
+  cursor: pointer;
 }
 .detail-dialog::backdrop { background: rgba(0,0,0,.72); backdrop-filter: blur(8px); }
 .panic-dock {
@@ -767,9 +803,17 @@ body.movie-unlocked .movie-control { display: flex; }
             <p class="eyebrow">GN MATH</p>
             <h2>Math games</h2>
           </div>
-          <span class="result-count">10 games · D-pad + A to choose</span>
+          <span class="result-count">Full GN Math catalog · embedded here</span>
         </div>
-        <div class="game-grid" id="gameGrid" aria-live="polite"></div>
+        <iframe
+          class="gn-math-catalog"
+          src="https://gn-math.com/"
+          title="GN Math game catalog"
+          allow="fullscreen; autoplay; gamepad; accelerometer; gyroscope; picture-in-picture"
+          sandbox="allow-scripts allow-same-origin allow-forms allow-pointer-lock allow-modals allow-presentation"
+          referrerpolicy="strict-origin-when-cross-origin"
+          loading="lazy"
+        ></iframe>
       </section>
     </main>
 
@@ -877,19 +921,6 @@ window.addEventListener("keydown", (event) => {
     quickExit();
   }
 }, true);
-
-const mathGames = [
-  { name: "Geometry Dash", slug: "geometry-dash", image: "https://the-pizza-editionfree.github.io/img/lesson-131.png", url: "https://the-pizza-editionfree.github.io/lesson302/lesson-131" },
-  { name: "Math Whizz", slug: "math-whizz", image: "https://the-pizza-editionfree.github.io/img/lesson-2033.png", url: "https://the-pizza-editionfree.github.io/lesson89/lesson-2033" },
-  { name: "Geometry Arrow", slug: "geometry-arrow", image: "https://the-pizza-editionfree.github.io/img/lesson-2117.png", url: "https://the-pizza-editionfree.github.io/lesson83/lesson-2117" },
-  { name: "Geometry Jump", slug: "geometry-jump", image: "https://the-pizza-editionfree.github.io/img/lesson-2118.png", url: "https://the-pizza-editionfree.github.io/lesson83/lesson-2118" },
-  { name: "Geometry Vibes", slug: "geometry-vibes", image: "https://the-pizza-editionfree.github.io/img/lesson-2119.png", url: "https://the-pizza-editionfree.github.io/lesson83/lesson-2119" },
-  { name: "Math King", slug: "math-king", image: "https://the-pizza-editionfree.github.io/img/lesson-2138.png", url: "https://the-pizza-editionfree.github.io/lesson83/lesson-2138" },
-  { name: "Noob In Geometry Dash", slug: "noob-in-geometry-dash", image: "https://the-pizza-editionfree.github.io/img/lesson-2148.png", url: "https://the-pizza-editionfree.github.io/lesson83/lesson-2148" },
-  { name: "2 Player Math", slug: "2-player-math", image: "https://the-pizza-editionfree.github.io/img/lesson-2196.png", url: "https://the-pizza-editionfree.github.io/lesson85/lesson-2196" },
-  { name: "Geometry Rash Challenge", slug: "geometry-rash-challenge", image: "https://the-pizza-editionfree.github.io/img/lesson-2231.png", url: "https://the-pizza-editionfree.github.io/lesson85/lesson-2231" },
-  { name: "Math Nerd", slug: "math-nerd", image: "https://the-pizza-editionfree.github.io/img/lesson-2241.png", url: "https://the-pizza-editionfree.github.io/lesson85/lesson-2241" }
-];
 
 async function tmdb(path, params = "") {
   const separator = params ? "&" : "?";
@@ -1063,57 +1094,6 @@ document.querySelector("#heroWatch").addEventListener("click", () => {
   showEmbeddedPage(moviePlayerUrl(heroMovie), `Watch ${heroMovie.title || heroMovie.name}`);
 });
 
-function renderGames() {
-  const gameGrid = document.querySelector("#gameGrid");
-  gameGrid.innerHTML = mathGames.map((game) => `
-    <button class="game-card" type="button" data-game="${game.slug}">
-      <div class="poster-wrap">
-        <img src="${game.image}" alt="${escapeHtml(game.name)}" loading="lazy">
-      </div>
-      <h3 class="card-title">${escapeHtml(game.name)}</h3>
-      <div class="card-meta">Math Games</div>
-    </button>
-  `).join("");
-
-  gameGrid.querySelectorAll("[data-game]").forEach((button) => {
-    button.addEventListener("click", () => {
-      const game = mathGames.find((item) => item.slug === button.dataset.game);
-      openGame(game);
-    });
-  });
-}
-
-function openGame(game) {
-  dialog.classList.remove("embedded-dialog");
-  dialog.classList.add("game-dialog");
-  dialogContent.innerHTML = `
-    <iframe class="game-player" src="${game.url}" title="${escapeHtml(game.name)}"
-      allow="fullscreen; autoplay; gamepad; accelerometer; gyroscope"
-      sandbox="allow-scripts allow-same-origin allow-forms allow-pointer-lock allow-modals"
-      referrerpolicy="strict-origin-when-cross-origin"></iframe>
-    <div class="game-dialog-bar">
-      <strong>${escapeHtml(game.name)}</strong>
-      <button id="gameFullscreen" type="button">Fullscreen</button>
-      <span class="fullscreen-status" id="fullscreenStatus" role="status"></span>
-    </div>
-  `;
-  dialog.showModal();
-
-  const gameFrame = dialogContent.querySelector(".game-player");
-  const fullscreenStatus = dialogContent.querySelector("#fullscreenStatus");
-  dialogContent.querySelector("#gameFullscreen").addEventListener("click", async () => {
-    if (!gameFrame.requestFullscreen) {
-      fullscreenStatus.textContent = "Fullscreen isn't supported here.";
-      return;
-    }
-    try {
-      await gameFrame.requestFullscreen();
-    } catch {
-      fullscreenStatus.textContent = "Fullscreen was blocked by the browser.";
-    }
-  });
-}
-
 dialog.addEventListener("close", () => {
   dialog.classList.remove("game-dialog", "embedded-dialog");
   dialogContent.innerHTML = "";
@@ -1176,7 +1156,20 @@ document.querySelector("#gamesShortcut").addEventListener("click", () => {
 });
 
 document.querySelector("#browserNav").addEventListener("click", () => {
-  showEmbeddedPage("https://duckduckgo.com/", "DuckDuckGo");
+  dialog.classList.remove("game-dialog", "embedded-dialog");
+  dialogContent.innerHTML = `
+    <div class="browser-search">
+      <p class="eyebrow">PRIVATE SEARCH</p>
+      <h2>Search with DuckDuckGo</h2>
+      <p>DuckDuckGo does not allow its full search page to be embedded here. Search results will open in a new tab.</p>
+      <form class="browser-search-form" action="https://duckduckgo.com/" method="get" target="_blank" rel="noopener">
+        <input type="search" name="q" placeholder="Search the web" aria-label="Search the web" required autofocus>
+        <button type="submit">Search</button>
+      </form>
+    </div>
+  `;
+  if (!dialog.open) dialog.showModal();
+  dialogContent.querySelector("input").focus();
 });
 
 document.querySelectorAll(".nav-link").forEach((button) => {
@@ -1207,7 +1200,6 @@ async function performSearch() {
   if (!moviesUnlocked) return;
   const query = searchInput.value.trim();
   if (!query) {
-    renderGames();
     loadView("now");
     return;
   }
@@ -1222,7 +1214,6 @@ async function performSearch() {
   }
 }
 
-renderGames();
 if (sessionStorage.getItem("movieVaultUnlocked") === "true") {
   moviesUnlocked = true;
   movieGate.hidden = true;
