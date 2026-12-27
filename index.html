@@ -428,6 +428,63 @@ body.movie-unlocked .movie-control { display: flex; }
 }
 .card-meta { color: var(--muted); font-size: 12px; }
 .games-section { margin-top: 20px; }
+.vip-games-card {
+  min-height: 180px;
+  display: grid;
+  place-items: center;
+  border: 1px solid rgba(223, 194, 126, .32);
+  border-radius: 14px;
+  background:
+    radial-gradient(circle at 50% 20%, rgba(223, 194, 126, .12), transparent 38%),
+    rgba(8, 24, 19, .84);
+}
+.vip-games-card button,
+.vip-games-card a {
+  min-width: 240px;
+  border: 1px solid #e0c887;
+  border-radius: 8px;
+  background: linear-gradient(135deg, #dec789, #b49356);
+  color: #18251b;
+  padding: 14px 18px;
+  font: 800 14px "Manrope", sans-serif;
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+}
+.vip-games-card[hidden] { display: none; }
+.vip-code-form {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+.vip-code-form input {
+  width: 180px;
+  height: 46px;
+  border: 1px solid rgba(255,255,255,.2);
+  border-radius: 8px;
+  background: #09090b;
+  color: white;
+  font: 700 18px "Manrope", sans-serif;
+  letter-spacing: .22em;
+  padding: 0 14px;
+}
+.vip-code-form button {
+  height: 46px;
+  min-width: 90px;
+  border: 0;
+  border-radius: 8px;
+  background: white;
+  color: #111;
+  font: 800 13px "Manrope", sans-serif;
+  cursor: pointer;
+}
+.vip-code-message {
+  min-height: 18px;
+  margin: 10px 0 0;
+  color: #ff9e87;
+  font-size: 12px;
+  text-align: center;
+}
 .gn-math-catalog {
   width: 100%;
   height: min(85vh, 900px);
@@ -797,6 +854,22 @@ body.movie-unlocked .movie-control { display: flex; }
         </section>
       </div>
 
+      <section class="catalog games-section" id="vipGames">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">VIP</p>
+            <h2>VIP games</h2>
+          </div>
+          <span class="result-count">Code-protected collection</span>
+        </div>
+        <div class="vip-games-card" id="vipGamesLocked">
+          <button id="vipUnlockButton" type="button">Enter VIP code</button>
+        </div>
+        <div class="vip-games-card" id="vipGamesUnlocked" hidden>
+          <button id="vipGamesLink" type="button">https://gamesemu.cv/</button>
+        </div>
+      </section>
+
       <section class="catalog games-section" id="games">
         <div class="section-heading">
           <div>
@@ -1153,6 +1226,78 @@ document.querySelector("#moviesNav").addEventListener("click", () => {
 
 document.querySelector("#gamesShortcut").addEventListener("click", () => {
   document.querySelector("#games").scrollIntoView({ behavior: "smooth" });
+});
+
+const vipGamesLocked = document.querySelector("#vipGamesLocked");
+const vipGamesUnlocked = document.querySelector("#vipGamesUnlocked");
+
+function unlockVipGames() {
+  sessionStorage.setItem("vipGamesUnlocked", "true");
+  vipGamesLocked.hidden = true;
+  vipGamesUnlocked.hidden = false;
+}
+
+if (sessionStorage.getItem("vipGamesUnlocked") === "true") {
+  unlockVipGames();
+}
+
+document.querySelector("#vipUnlockButton").addEventListener("click", () => {
+  dialog.classList.remove("game-dialog");
+  dialog.classList.add("embedded-dialog");
+  dialogContent.innerHTML = `
+    <div class="browser-search">
+      <p class="eyebrow">VIP ACCESS</p>
+      <h2>Enter the VIP code</h2>
+      <form class="vip-code-form" id="vipCodeForm">
+        <input id="vipCode" name="vipCode" type="password" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" placeholder="••••" aria-label="Four-digit VIP code" required autocomplete="off">
+        <button type="submit">Unlock</button>
+      </form>
+      <p class="vip-code-message" id="vipCodeMessage" aria-live="polite"></p>
+    </div>
+  `;
+  if (!dialog.open) dialog.showModal();
+
+  const vipCode = document.querySelector("#vipCode");
+  const vipCodeForm = document.querySelector("#vipCodeForm");
+  const vipCodeMessage = document.querySelector("#vipCodeMessage");
+  vipCode.focus();
+
+  vipCodeForm.addEventListener("submit", (event) => {
+    event.preventDefault();
+    if (vipCode.value === "0000") {
+      unlockVipGames();
+      dialog.close();
+      document.querySelector("#vipGames").scrollIntoView({ behavior: "smooth" });
+      return;
+    }
+    vipCodeMessage.textContent = "That VIP code didn't work. Try again.";
+    vipCode.select();
+  });
+});
+
+document.querySelector("#vipGamesLink").addEventListener("click", () => {
+  dialog.classList.remove("game-dialog");
+  dialog.classList.add("embedded-dialog");
+
+  const toolbar = document.createElement("div");
+  toolbar.className = "embedded-dialog-bar";
+  const heading = document.createElement("strong");
+  heading.textContent = "Games Emulator";
+  toolbar.appendChild(heading);
+
+  const frame = document.createElement("iframe");
+  frame.className = "embedded-player";
+  frame.src = "https://gamesemu.cv/";
+  frame.title = "Games Emulator";
+  frame.allow = "fullscreen; autoplay; gamepad; accelerometer; gyroscope; picture-in-picture";
+  frame.referrerPolicy = "strict-origin-when-cross-origin";
+
+  const note = document.createElement("p");
+  note.className = "embedded-note";
+  note.textContent = "If this panel stays blank, the destination may not allow embedding.";
+
+  dialogContent.replaceChildren(toolbar, frame, note);
+  if (!dialog.open) dialog.showModal();
 });
 
 document.querySelector("#browserNav").addEventListener("click", () => {
