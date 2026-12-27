@@ -652,9 +652,89 @@ body.movie-unlocked .movie-control { display: flex; }
   color: #151518;
   font-size: 16px;
 }
+.notes-app {
+  min-height: min(72vh, 700px);
+  display: flex;
+  flex-direction: column;
+  background: #111114;
+}
+.notes-app-body {
+  display: grid;
+  grid-template-columns: 220px minmax(0, 1fr);
+  flex: 1;
+  min-height: 0;
+}
+.notes-sidebar {
+  border-right: 1px solid rgba(255,255,255,.08);
+  padding: 18px;
+  background: #151518;
+}
+.notes-sidebar h3 { margin: 0 0 12px; font-size: 14px; }
+.notes-actions { display: flex; gap: 8px; }
+.notes-actions button {
+  height: 36px;
+  border: 1px solid rgba(215, 190, 135, .35);
+  border-radius: 7px;
+  background: rgba(255,255,255,.06);
+  color: white;
+  font: 700 12px "Manrope", sans-serif;
+  cursor: pointer;
+}
+.notes-actions button:first-child { flex: 1; }
+.notes-actions button:last-child { width: 36px; }
+.notes-list {
+  display: grid;
+  gap: 8px;
+  margin-top: 14px;
+  max-height: 430px;
+  overflow-y: auto;
+}
+.note-item {
+  border: 1px solid transparent;
+  border-radius: 8px;
+  padding: 10px;
+  background: transparent;
+  color: white;
+  text-align: left;
+  cursor: pointer;
+}
+.note-item.active { border-color: rgba(215, 190, 135, .35); background: rgba(255,255,255,.055); }
+.note-item strong, .note-item span { display: block; }
+.note-item strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.note-item span { margin-top: 4px; color: var(--muted); font-size: 11px; }
+.notes-editor {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: 18px;
+}
+.note-title {
+  height: 48px;
+  border: 0;
+  border-bottom: 1px solid rgba(255,255,255,.08);
+  outline: 0;
+  background: transparent;
+  color: white;
+  font: 800 22px "Manrope", sans-serif;
+}
+.note-content {
+  flex: 1;
+  min-height: 300px;
+  resize: none;
+  border: 0;
+  outline: 0;
+  padding: 18px 0;
+  background: transparent;
+  color: #d8d8dd;
+  font: 400 15px/1.7 "Manrope", sans-serif;
+}
+.notes-status { min-height: 16px; color: #9ba09d; font-size: 11px; }
 @media (max-width: 620px) {
   .app-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .app-card { min-height: 96px; padding: 14px; }
+  .notes-app-body { grid-template-columns: 1fr; }
+  .notes-sidebar { border-right: 0; border-bottom: 1px solid rgba(255,255,255,.08); }
+  .notes-list { grid-template-columns: repeat(2, minmax(0, 1fr)); max-height: 150px; }
 }
 .browser-search-form input {
   flex: 1;
@@ -1428,16 +1508,185 @@ function openApps() {
       <button class="app-card" type="button" role="listitem" data-app-url="https://drive.google.com/" data-app-name="Google Drive"><span class="app-mark">G</span><span>Google Drive</span></button>
       <button class="app-card" type="button" role="listitem" data-app-url="https://open.spotify.com/" data-app-name="Spotify"><span class="app-mark">S</span><span>Spotify</span></button>
       <button class="app-card" type="button" role="listitem" data-app-url="https://discord.com/app" data-app-name="Discord"><span class="app-mark">DC</span><span>Discord</span></button>
+      <button class="app-card" id="notesAppCard" type="button" role="listitem"><span class="app-mark">N</span><span>Notes</span></button>
     </div>
   `;
 
   launcher.querySelectorAll(".app-card").forEach((button) => {
     button.addEventListener("click", () => {
+      if (button.id === "notesAppCard") {
+        openNotes();
+        return;
+      }
       showEmbeddedPage(button.dataset.appUrl, button.dataset.appName, openApps);
     });
   });
 
   dialogContent.appendChild(launcher);
+  if (!dialog.open) dialog.showModal();
+}
+
+function openNotes() {
+  dialog.classList.remove("game-dialog");
+  dialog.classList.add("embedded-dialog");
+  dialogContent.replaceChildren();
+
+  const storageKey = "freshFlicksNotes";
+  let notes = [];
+  let activeId = null;
+  let saveTimer = null;
+
+  try {
+    const saved = JSON.parse(localStorage.getItem(storageKey));
+    if (Array.isArray(saved)) notes = saved;
+  } catch (error) {
+    notes = [];
+  }
+
+  if (!notes.length) {
+    notes.push({
+      id: String(Date.now()),
+      title: "Untitled note",
+      content: "",
+      updatedAt: Date.now()
+    });
+  }
+  activeId = notes[0].id;
+
+  function persist() {
+    try {
+      localStorage.setItem(storageKey, JSON.stringify(notes));
+      status.textContent = "Saved";
+    } catch (error) {
+      status.textContent = "Could not save";
+    }
+  }
+
+  function activeNote() {
+    return notes.find((note) => note.id === activeId) || notes[0];
+  }
+
+  function renderList() {
+    noteList.innerHTML = "";
+    notes.forEach((note) => {
+      const item = document.createElement("button");
+      item.type = "button";
+      item.className = `note-item${note.id === activeId ? " active" : ""}`;
+      item.innerHTML = `
+        <strong>${escapeHtml(note.title || "Untitled note")}</strong>
+        <span>${new Date(note.updatedAt).toLocaleDateString()}</span>
+      `;
+      item.addEventListener("click", () => {
+        saveCurrent();
+        activeId = note.id;
+        titleInput.value = activeNote().title;
+        contentInput.value = activeNote().content;
+        renderList();
+        titleInput.focus();
+      });
+      noteList.appendChild(item);
+    });
+  }
+
+  function saveCurrent() {
+    clearTimeout(saveTimer);
+    const note = activeNote();
+    if (!note) return;
+    note.title = titleInput.value;
+    note.content = contentInput.value;
+    note.updatedAt = Date.now();
+    persist();
+  }
+
+  function queueSave() {
+    status.textContent = "Saving...";
+    clearTimeout(saveTimer);
+    saveTimer = setTimeout(() => {
+      saveCurrent();
+      renderList();
+    }, 300);
+  }
+
+  const app = document.createElement("div");
+  app.className = "notes-app";
+  app.innerHTML = `
+    <div class="embedded-dialog-bar">
+      <button type="button" id="notesBackButton">← Back</button>
+      <strong>Notes</strong>
+    </div>
+    <div class="notes-app-body">
+      <aside class="notes-sidebar">
+        <h3>My notes</h3>
+        <div class="notes-actions">
+          <button type="button" id="newNoteButton">+ New note</button>
+          <button type="button" id="deleteNoteButton" aria-label="Delete note">×</button>
+        </div>
+        <div class="notes-list" id="noteList"></div>
+      </aside>
+      <div class="notes-editor">
+        <input class="note-title" id="noteTitle" type="text" maxlength="120" aria-label="Note title" />
+        <textarea class="note-content" id="noteContent" aria-label="Note content" placeholder="Start writing..."></textarea>
+        <span class="notes-status" id="notesStatus" role="status" aria-live="polite"></span>
+      </div>
+    </div>
+  `;
+  dialogContent.appendChild(app);
+
+  const titleInput = app.querySelector("#noteTitle");
+  const contentInput = app.querySelector("#noteContent");
+  const noteList = app.querySelector("#noteList");
+  const status = app.querySelector("#notesStatus");
+
+  titleInput.value = activeNote().title;
+  contentInput.value = activeNote().content;
+  renderList();
+  persist();
+
+  titleInput.addEventListener("input", queueSave);
+  contentInput.addEventListener("input", queueSave);
+
+  app.querySelector("#newNoteButton").addEventListener("click", () => {
+    saveCurrent();
+    const note = {
+      id: `${Date.now()}-${Math.random().toString(16).slice(2)}`,
+      title: "Untitled note",
+      content: "",
+      updatedAt: Date.now()
+    };
+    notes.unshift(note);
+    activeId = note.id;
+    titleInput.value = note.title;
+    contentInput.value = "";
+    persist();
+    renderList();
+    titleInput.select();
+  });
+
+  app.querySelector("#deleteNoteButton").addEventListener("click", () => {
+    if (notes.length === 1) {
+      activeNote().title = "Untitled note";
+      activeNote().content = "";
+      activeNote().updatedAt = Date.now();
+      titleInput.value = activeNote().title;
+      contentInput.value = "";
+      persist();
+      renderList();
+      return;
+    }
+    const index = notes.findIndex((note) => note.id === activeId);
+    notes.splice(index, 1);
+    activeId = notes[Math.max(0, index - 1)].id;
+    titleInput.value = activeNote().title;
+    contentInput.value = activeNote().content;
+    persist();
+    renderList();
+  });
+
+  app.querySelector("#notesBackButton").addEventListener("click", () => {
+    saveCurrent();
+    openApps();
+  });
+
   if (!dialog.open) dialog.showModal();
 }
 
