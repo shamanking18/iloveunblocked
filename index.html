@@ -608,6 +608,54 @@ body.movie-unlocked .movie-control { display: flex; }
 .browser-search h2 { margin: 0 0 10px; }
 .browser-search p { color: var(--muted); }
 .browser-search-form { display: flex; gap: 10px; }
+.apps-launcher {
+  padding: clamp(28px, 5vw, 52px);
+  background:
+    radial-gradient(circle at top left, rgba(93, 183, 144, .12), transparent 35%),
+    #111114;
+}
+.apps-launcher h2 { margin: 0 0 8px; }
+.apps-launcher > p { margin: 0 0 24px; color: var(--muted); }
+.app-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+.app-card {
+  min-height: 112px;
+  display: flex;
+  align-items: flex-end;
+  gap: 12px;
+  border: 1px solid rgba(255,255,255,.09);
+  border-radius: 12px;
+  padding: 18px;
+  background: rgba(255,255,255,.045);
+  color: white;
+  font: 800 15px "Manrope", sans-serif;
+  text-align: left;
+  cursor: pointer;
+  transition: transform .16s ease, border-color .16s ease, background .16s ease;
+}
+.app-card:hover {
+  transform: translateY(-2px);
+  border-color: rgba(215, 190, 135, .38);
+  background: rgba(255,255,255,.075);
+}
+.app-mark {
+  width: 38px;
+  height: 38px;
+  display: grid;
+  flex: 0 0 auto;
+  place-items: center;
+  border-radius: 10px;
+  background: #d4b875;
+  color: #151518;
+  font-size: 16px;
+}
+@media (max-width: 620px) {
+  .app-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .app-card { min-height: 96px; padding: 14px; }
+}
 .browser-search-form input {
   flex: 1;
   min-width: 0;
@@ -775,6 +823,7 @@ body.movie-unlocked .movie-control { display: flex; }
         <button class="nav-link movie-control" data-view="popular">Popular</button>
         <button class="nav-link movie-control" data-view="upcoming">Upcoming</button>
         <button class="nav-link" id="gamesNav">Games</button>
+        <button class="nav-link" id="appsNav">Apps</button>
         <button class="nav-link" id="browserNav">Browser</button>
       </nav>
       <form class="search movie-control" id="searchForm" role="search">
@@ -1359,6 +1408,43 @@ document.querySelector("#browserNav").addEventListener("click", () => {
 
   dialogContent.replaceChildren(toolbar, frame, note);
   if (!dialog.open) dialog.showModal();
+});
+
+function openApps() {
+  dialog.classList.remove("game-dialog");
+  dialog.classList.remove("embedded-dialog");
+  dialogContent.replaceChildren();
+
+  const launcher = document.createElement("div");
+  launcher.className = "apps-launcher";
+  launcher.innerHTML = `
+    <p class="eyebrow">APP LAUNCHER</p>
+    <h2>Apps</h2>
+    <p>Open a web app directly in this panel.</p>
+    <div class="app-grid" role="list">
+      <button class="app-card" type="button" role="listitem" data-app-url="https://www.youtube.com/" data-app-name="YouTube"><span class="app-mark">YT</span><span>YouTube</span></button>
+      <button class="app-card" type="button" role="listitem" data-app-url="https://mail.google.com/" data-app-name="Gmail"><span class="app-mark">M</span><span>Gmail</span></button>
+      <button class="app-card" type="button" role="listitem" data-app-url="https://docs.google.com/" data-app-name="Google Docs"><span class="app-mark">D</span><span>Google Docs</span></button>
+      <button class="app-card" type="button" role="listitem" data-app-url="https://drive.google.com/" data-app-name="Google Drive"><span class="app-mark">G</span><span>Google Drive</span></button>
+      <button class="app-card" type="button" role="listitem" data-app-url="https://open.spotify.com/" data-app-name="Spotify"><span class="app-mark">S</span><span>Spotify</span></button>
+      <button class="app-card" type="button" role="listitem" data-app-url="https://discord.com/app" data-app-name="Discord"><span class="app-mark">DC</span><span>Discord</span></button>
+    </div>
+  `;
+
+  launcher.querySelectorAll(".app-card").forEach((button) => {
+    button.addEventListener("click", () => {
+      showEmbeddedPage(button.dataset.appUrl, button.dataset.appName, openApps);
+    });
+  });
+
+  dialogContent.appendChild(launcher);
+  if (!dialog.open) dialog.showModal();
+}
+
+document.querySelector("#appsNav").addEventListener("click", () => {
+  document.querySelectorAll(".nav-link").forEach((item) => item.classList.remove("active"));
+  document.querySelector("#appsNav").classList.add("active");
+  openApps();
 });
 
 document.querySelectorAll(".nav-link").forEach((button) => {
