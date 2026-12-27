@@ -711,7 +711,7 @@ body.movie-unlocked .movie-control { display: flex; }
         <button class="nav-link movie-control" data-view="popular">Popular</button>
         <button class="nav-link movie-control" data-view="upcoming">Upcoming</button>
         <button class="nav-link" id="gamesNav">Games</button>
-        <button class="nav-link" id="browserNav">DuckDuckGo</button>
+        <button class="nav-link" id="browserNav">Browser</button>
       </nav>
       <form class="search movie-control" id="searchForm" role="search">
         <svg aria-hidden="true" viewBox="0 0 24 24">
@@ -1156,20 +1156,29 @@ document.querySelector("#gamesShortcut").addEventListener("click", () => {
 });
 
 document.querySelector("#browserNav").addEventListener("click", () => {
-  dialog.classList.remove("game-dialog", "embedded-dialog");
-  dialogContent.innerHTML = `
-    <div class="browser-search">
-      <p class="eyebrow">PRIVATE SEARCH</p>
-      <h2>Search with DuckDuckGo</h2>
-      <p>DuckDuckGo does not allow its full search page to be embedded here. Search results will open in a new tab.</p>
-      <form class="browser-search-form" action="https://duckduckgo.com/" method="get" target="_blank" rel="noopener">
-        <input type="search" name="q" placeholder="Search the web" aria-label="Search the web" required autofocus>
-        <button type="submit">Search</button>
-      </form>
-    </div>
-  `;
+  dialog.classList.remove("game-dialog");
+  dialog.classList.add("embedded-dialog");
+  dialogContent.replaceChildren();
+
+  const toolbar = document.createElement("div");
+  toolbar.className = "embedded-dialog-bar";
+  const heading = document.createElement("strong");
+  heading.textContent = "Gamevolt";
+  toolbar.appendChild(heading);
+
+  const frame = document.createElement("iframe");
+  frame.className = "embedded-player";
+  frame.src = "https://gamevolt.cc/";
+  frame.title = "Gamevolt";
+  frame.allow = "fullscreen; autoplay; gamepad; accelerometer; gyroscope; picture-in-picture";
+  frame.referrerPolicy = "strict-origin-when-cross-origin";
+
+  const note = document.createElement("p");
+  note.className = "embedded-note";
+  note.textContent = "If this panel stays blank, the destination may not allow embedding.";
+
+  dialogContent.replaceChildren(toolbar, frame, note);
   if (!dialog.open) dialog.showModal();
-  dialogContent.querySelector("input").focus();
 });
 
 document.querySelectorAll(".nav-link").forEach((button) => {
