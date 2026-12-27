@@ -451,6 +451,13 @@ body.movie-unlocked .movie-control { display: flex; }
   text-decoration: none;
   cursor: pointer;
 }
+.vip-links {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+  padding: 18px;
+}
 .vip-games-card[hidden] { display: none; }
 .vip-code-form {
   display: flex;
@@ -866,7 +873,10 @@ body.movie-unlocked .movie-control { display: flex; }
           <button id="vipUnlockButton" type="button">Enter VIP code</button>
         </div>
         <div class="vip-games-card" id="vipGamesUnlocked" hidden>
-          <button id="vipGamesLink" type="button">https://www.retrogames.onl/</button>
+          <div class="vip-links">
+            <button id="vipGamesLink" type="button">https://www.retrogames.onl/</button>
+            <button id="gamesemuLink" type="button">https://gamesemu.cv/</button>
+          </div>
         </div>
       </section>
 
@@ -1289,6 +1299,31 @@ document.querySelector("#vipGamesLink").addEventListener("click", () => {
   frame.className = "embedded-player";
   frame.src = "https://www.retrogames.onl/";
   frame.title = "Retro Games";
+  frame.allow = "fullscreen; autoplay; gamepad; accelerometer; gyroscope; picture-in-picture";
+  frame.referrerPolicy = "strict-origin-when-cross-origin";
+
+  const note = document.createElement("p");
+  note.className = "embedded-note";
+  note.textContent = "If this panel stays blank, the destination may not allow embedding.";
+
+  dialogContent.replaceChildren(toolbar, frame, note);
+  if (!dialog.open) dialog.showModal();
+});
+
+document.querySelector("#gamesemuLink").addEventListener("click", () => {
+  dialog.classList.remove("game-dialog");
+  dialog.classList.add("embedded-dialog");
+
+  const toolbar = document.createElement("div");
+  toolbar.className = "embedded-dialog-bar";
+  const heading = document.createElement("strong");
+  heading.textContent = "GamesEmu";
+  toolbar.appendChild(heading);
+
+  const frame = document.createElement("iframe");
+  frame.className = "embedded-player";
+  frame.src = "https://gamesemu.cv/";
+  frame.title = "GamesEmu";
   frame.allow = "fullscreen; autoplay; gamepad; accelerometer; gyroscope; picture-in-picture";
   frame.referrerPolicy = "strict-origin-when-cross-origin";
 
