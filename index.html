@@ -1006,6 +1006,7 @@ body.movie-unlocked .movie-control { display: flex; }
             <button id="vipGamesLink" type="button">https://www.retrogames.onl/</button>
             <button id="gamesemuLink" type="button">https://gamesemu.cv/</button>
             <button id="wasmarcadeLink" type="button">https://wasmarcade.com/pc-games</button>
+            <button id="lunchconsoleLink" type="button">https://lunchconsole.com/</button>
           </div>
         </div>
       </section>
@@ -1479,6 +1480,31 @@ document.querySelector("#wasmarcadeLink").addEventListener("click", () => {
   frame.className = "embedded-player";
   frame.src = "https://wasmarcade.com/pc-games";
   frame.title = "Wasmarcade PC Games";
+  frame.allow = "fullscreen; autoplay; gamepad; accelerometer; gyroscope; picture-in-picture";
+  frame.referrerPolicy = "strict-origin-when-cross-origin";
+
+  const note = document.createElement("p");
+  note.className = "embedded-note";
+  note.textContent = "If this panel stays blank, the destination may not allow embedding.";
+
+  dialogContent.replaceChildren(toolbar, frame, note);
+  if (!dialog.open) dialog.showModal();
+});
+
+document.querySelector("#lunchconsoleLink").addEventListener("click", () => {
+  dialog.classList.remove("game-dialog");
+  dialog.classList.add("embedded-dialog");
+
+  const toolbar = document.createElement("div");
+  toolbar.className = "embedded-dialog-bar";
+  const heading = document.createElement("strong");
+  heading.textContent = "Lunch Console";
+  toolbar.appendChild(heading);
+
+  const frame = document.createElement("iframe");
+  frame.className = "embedded-player";
+  frame.src = "https://lunchconsole.com/";
+  frame.title = "Lunch Console";
   frame.allow = "fullscreen; autoplay; gamepad; accelerometer; gyroscope; picture-in-picture";
   frame.referrerPolicy = "strict-origin-when-cross-origin";
 
